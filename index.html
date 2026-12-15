@@ -305,7 +305,7 @@ function lanes(h){
     S.v[i]=clamp(S.b[i]+S.n[i],MIN,MAX);
   }
 }
-function clearSlot(i){return S.cars[i].every(c=>Math.abs(c.y-pY)>=(c.h+carH)/2+carH*(c.y<pY?.22:.18))}
+function clearSlot(i,ma,mb){ma=ma??.22;mb=mb??.18;return S.cars[i].every(c=>Math.abs(c.y-pY)>=(c.h+carH)/2+carH*(c.y<pY?ma:mb))}
 function step(dt){
   const sim=dt*TS;
   if(S.running&&!S.over){
@@ -315,7 +315,9 @@ function step(dt){
       if(tg<0||tg>2){S.sig=0;S.pending=false}
       else{
         const dd=Math.abs(S.v[tg]-S.v[S.lane]);if(S.pending){S.pendT+=dt;if(dd>TOL+3.5&&S.pendT>3)S.pending=false}else if(dd<=TOL){S.pending=true;S.pendT=0}
-        if(S.pending&&clearSlot(tg)){S.merging=true;S.from=S.lane;S.fromX=S.x;S.lane=tg;S.mergeT=0;S.pending=false;S.changes++}
+        const up=Math.max(0,S.v[tg]-S.v[S.lane]),dn=Math.max(0,S.v[S.lane]-S.v[tg]);
+        const free=!S.pending&&clearSlot(tg,.7+.18*dn,.7+.18*up);
+        if((S.pending&&clearSlot(tg))||free){S.merging=true;S.from=S.lane;S.fromX=S.x;S.lane=tg;S.mergeT=0;S.pending=false;S.changes++}
       }
     }
     S.vP+=(S.v[S.lane]-S.vP)*Math.min(1,dt*2);
@@ -497,7 +499,7 @@ function hud(){
   else if(S.over)st='Arrived.';
   else if(S.merging)st=`<em>Moving ${dir}…</em>`;
   else if(S.sig&&S.pending)st=`<em>Speeds match.</em> Traffic on your ${dir} is making room.`;
-  else if(S.sig)st=`<em>Signaling ${dir}.</em> Waiting for the two lanes to match speed.`;
+  else if(S.sig)st=`<em>Signaling ${dir}.</em> Waiting for a gap, or for the lanes to match speed.`;
   else st=`In the ${NAMES[S.lane]} lane.`;
   $('status').innerHTML=st;
   $('bl').classList.toggle('on',S.sig<0);$('br').classList.toggle('on',S.sig>0);
