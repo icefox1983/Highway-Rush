@@ -316,7 +316,7 @@ function step(dt){
       else{
         const dd=Math.abs(S.v[tg]-S.v[S.lane]);if(S.pending){S.pendT+=dt;if(dd>TOL+3.5&&S.pendT>3)S.pending=false}else if(dd<=TOL){S.pending=true;S.pendT=0}
         const up=Math.max(0,S.v[tg]-S.v[S.lane]),dn=Math.max(0,S.v[S.lane]-S.v[tg]);
-        const free=!S.pending&&clearSlot(tg,.7+.18*dn,.7+.18*up);
+        const free=!S.pending&&clearSlot(tg,.4+.06*dn,.4+.06*up);
         if((S.pending&&clearSlot(tg))||free){S.merging=true;S.from=S.lane;S.fromX=S.x;S.lane=tg;S.mergeT=0;S.pending=false;S.changes++}
       }
     }
