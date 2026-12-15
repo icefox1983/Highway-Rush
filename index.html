@@ -35,7 +35,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;border:1.5px solid cur
 .lead b{color:var(--amber)}
 .sub{margin:0;color:#a7b0b8}
 .ill{width:100%;max-width:300px;justify-self:center;display:block}
-.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 18px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0 18px}
 .rule{background:var(--panel);border:2px solid #fff;border-radius:12px;padding:16px 18px}
 .rule h2{margin:0 0 6px;font-size:21px;line-height:1.15;font-weight:800}
 .rule p{margin:0 0 8px;color:#e1ede6;font-size:16px}
@@ -77,14 +77,9 @@ kbd{display:inline-block;min-width:26px;text-align:center;border:1.5px solid cur
 
  <div class="rules">
   <div class="rule"><h2>The goal</h2>
-   <p>Arrive by 8:00. Your GPS assumes 70 mph for the rest of the trip.</p>
-   <p>Drive faster than 70 and the ETA slowly moves earlier. Slower than 70 and it slips later.</p></div>
-  <div class="rule"><h2>Read the traffic</h2>
-   <p>Each lane speeds up and slows down on its own, gradually. There are no speed signs.</p>
-   <p>Watch the cars: if the next lane is pulling ahead of you, it's faster. If it's drifting back, it's slower. Your speedometer tells you how your own lane is doing.</p></div>
+   <p>Arrive by 8:00. Your GPS assumes 70 mph for the rest of the trip.</p></div>
   <div class="rule"><h2>Change lanes</h2>
-   <p>Signal left or right. Your car only moves over once the two lanes are going roughly the same speed (within about 2½ mph), so you can't jump into a lane that's flying past.</p>
-   <p>When speeds match, drivers in that lane brake to let you in, and the lane you leave closes up behind you. The catch: the lane you join may be the next to slow down.</p></div>
+   <p>To change lanes, signal left or right. Your car will automatically merge into that lane whenever possible.</p></div>
  </div>
 
  <div class="keys">
@@ -92,7 +87,6 @@ kbd{display:inline-block;min-width:26px;text-align:center;border:1.5px solid cur
   <span><kbd>→</kbd><kbd>D</kbd> signal right</span>
   <span>Opposite key cancels a signal</span>
   <span>On touch: swipe left or right, or tap either side of your car</span>
-  <span><kbd>Space</kbd> pause</span>
   <span><kbd>M</kbd> music on/off</span>
  </div>
  <button class="start" id="begin">Start driving</button>
@@ -100,7 +94,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;border:1.5px solid cur
 </section>
 
 <style>
-#app{display:grid;height:100dvh;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head" "stage hud" "stage ctl"}
+#app{display:grid;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head" "stage hud" "stage ctl"}
 header{grid-area:head;display:flex;align-items:baseline;gap:14px;padding:10px 18px;background:#0f1215;border-bottom:3px solid var(--amber)}
 header h1{margin:0;font-size:24px;line-height:1.05;font-weight:800}
 header p{margin:0;color:#9aa4ad;font-size:14px}
@@ -124,7 +118,7 @@ header p{margin:0;color:#9aa4ad;font-size:14px}
 #status{min-height:46px;font-size:15px;color:#fff}
 #status em{font-style:normal;color:var(--amber);font-weight:800}
 #spark{width:100%;height:90px;display:block}
-#ctl{grid-area:ctl;background:var(--panel);padding:0 16px 16px;display:grid;grid-template-columns:1fr auto auto 1fr;gap:8px;border-left:6px solid #fff}
+#ctl{grid-area:ctl;background:var(--panel);padding:0 16px 16px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;border-left:6px solid #fff}
 #ctl button{min-height:56px;border:2px solid #fff;border-radius:10px;background:#0a4a2f;color:#fff;font-weight:800;font-size:16px;white-space:nowrap;padding:0 6px}
 #ctl button.on{background:var(--amber);color:#1a1300;border-color:var(--amber)}
 #ctl #pause,#ctl #mute{padding:0 14px;min-width:52px}
@@ -207,7 +201,6 @@ header p{margin:0;color:#9aa4ad;font-size:14px}
 
 <div id="ctl">
 <button id="bl" aria-label="Signal left">◀ Signal</button>
-<button id="pause" aria-label="Pause">❚❚</button>
 <button id="mute" aria-label="Music on or off">♪</button>
 <button id="br" aria-label="Signal right">Signal ▶</button>
 </div>
@@ -242,7 +235,7 @@ function audioInit(){
   const comp=c.createDynamicsCompressor();comp.connect(c.destination);
   AU.m=c.createGain();AU.m.gain.value=AU.on?.5:0;AU.m.connect(comp);
   AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=500;AU.lp.Q.value=4;AU.lp.connect(AU.m);
-  const b=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b;
+  const b=c.createBuffer(1,Math.floor(c.sampleRate*.5),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b;
   setInterval(sched,25);
 }
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
@@ -536,7 +529,7 @@ function drawFx(dt){
 /* ---------- flow ---------- */
 const ov=$('ov'),card=$('card'),intro=$('intro');
 function best(){try{return+localStorage.getItem('beat-eta-best')||0}catch(e){return 0}}
-function start(){stage.classList.remove('won','lost');conf=[];fxc.clearRect(0,0,W,H);card.className='card';intro.hidden=true;S=fresh();populate();S.running=true;paused=false;ov.hidden=true;$('pause').textContent='❚❚';musicStart();hud();cv.focus?.()}
+function start(){stage.classList.remove('won','lost');conf=[];fxc.clearRect(0,0,W,H);card.className='card';intro.hidden=true;S=fresh();populate();S.running=true;paused=false;ov.hidden=true;musicStart();hud();cv.focus?.()}
 function showIntro(){intro.hidden=false;ov.hidden=true;$('begin').focus()}
 function finish(){
   const over=-S.rem/S.vP*3600,ta=START+S.t-over;S.t-=over;S.rem=0;S.over=true;S.running=false;S.sig=0;S.pending=false;
@@ -569,7 +562,7 @@ function togglePause(){
   else ov.hidden=true;
 }
 $('begin').onclick=()=>{if(S.running&&paused){intro.hidden=true;togglePause()}else start()};
-$('bl').onclick=()=>signal(-1);$('br').onclick=()=>signal(1);$('pause').onclick=togglePause;
+$('bl').onclick=()=>signal(-1);$('br').onclick=()=>signal(1);
 $('mute').onclick=()=>setMute(!AU.on);
 let sw=null;
 cv.addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY,t:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
@@ -584,7 +577,7 @@ addEventListener('keydown',e=>{
   if(!intro.hidden){if(k==='Enter'||k===' '){$('begin').click();e.preventDefault()}return}
   if(k==='ArrowLeft'||k==='a'||k==='A'){signal(-1);e.preventDefault()}
   else if(k==='ArrowRight'||k==='d'||k==='D'){signal(1);e.preventDefault()}
-  else if(k===' '){if(S.running)togglePause();else if(!ov.hidden)$('go')?.click();e.preventDefault()}
+  else if(k===' '){if(!ov.hidden)$('go')?.click();e.preventDefault()}
   else if(k==='Enter'&&!ov.hidden){$('go')?.click();e.preventDefault()}
 });
 setMute(AU.on);
